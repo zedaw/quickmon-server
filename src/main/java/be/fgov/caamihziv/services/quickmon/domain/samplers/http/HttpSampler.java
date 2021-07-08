@@ -1,5 +1,6 @@
 package be.fgov.caamihziv.services.quickmon.domain.samplers.http;
 
+import be.fgov.caamihziv.services.quickmon.domain.proxy.ProxyHelper;
 import be.fgov.caamihziv.services.quickmon.domain.samplers.Sampler;
 import be.fgov.caamihziv.services.quickmon.domain.samplers.SamplerBuilder;
 import org.springframework.http.*;
@@ -10,7 +11,10 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.net.ssl.*;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.Proxy;
 import java.net.URI;
+import java.net.URL;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.List;
@@ -72,7 +76,14 @@ public class HttpSampler implements Sampler<ResponseEntity<String>> {
 
 
             SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-
+            try {
+                if (ProxyHelper.isProxyRequired(new URL(this.getUrl()))) {
+                    Proxy proxy = ProxyHelper.getProxy("http");
+                    factory.setProxy(proxy);
+                }
+            } catch (MalformedURLException e) {
+                //do nothing, no proxy will be set
+            }
             factory.setReadTimeout(timeout);
 
             restTemplate = new RestTemplate(factory);

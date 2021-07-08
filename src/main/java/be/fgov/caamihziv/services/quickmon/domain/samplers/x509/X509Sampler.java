@@ -1,5 +1,6 @@
 package be.fgov.caamihziv.services.quickmon.domain.samplers.x509;
 
+import be.fgov.caamihziv.services.quickmon.domain.proxy.ProxyHelper;
 import be.fgov.caamihziv.services.quickmon.domain.samplers.Sampler;
 import be.fgov.caamihziv.services.quickmon.domain.samplers.SamplerBuilder;
 import be.fgov.caamihziv.services.quickmon.domain.samplers.http.HttpSamplerBuilder;
@@ -7,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import javax.net.ssl.*;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.Proxy;
 import java.net.URL;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -61,8 +64,12 @@ public class X509Sampler implements Sampler<X509CertificateDTO> {
             });
 
             URL url = new URL(this.url);
-            conn = (HttpsURLConnection) url.openConnection();
-
+            if (ProxyHelper.isProxyRequired(url)) {
+                Proxy proxy = ProxyHelper.getProxy("https");
+                conn = (HttpsURLConnection) url.openConnection(proxy);
+            } else {
+                conn = (HttpsURLConnection) url.openConnection();
+            }
             conn.connect();
 
             X509Certificate cert = (X509Certificate) conn.getServerCertificates()[0];
