@@ -23,12 +23,12 @@ public final class ProxyHelper {
       return false;
     }
     if ("http".equals(targetUrl.getProtocol())) {
-      String httpProxyProperty = System.getenv("http_proxy");
+      final String httpProxyProperty = getSystemEnvOrProperty("http_proxy");
       if (httpProxyProperty == null) {
         return false;
       }
     } else if ("https".equals(targetUrl.getProtocol())) {
-      String httpsProxyProperty = System.getenv("https_proxy");
+      final String httpsProxyProperty = getSystemEnvOrProperty("https_proxy");
       if (httpsProxyProperty == null) {
         return false;
       }
@@ -37,17 +37,22 @@ public final class ProxyHelper {
       return false;
     }
 
-    String noProxyProperty = System.getenv("no_proxy");
+    final String noProxyProperty = getSystemEnvOrProperty("no_proxy");
     if (noProxyProperty == null) {
-      LOGGER.debug("Proxy Required for " + targetUrl.toString());
+      LOGGER.debug("Proxy Required for " + targetUrl);
       return true;
     } else {
       boolean bypassProxy = Arrays.stream(noProxyProperty.split(",")).map(String::trim).anyMatch(targetUrl.getHost()::contains);
       if (!bypassProxy) {
-        LOGGER.debug("Proxy Required for " + targetUrl.toString());
+        LOGGER.debug("Proxy Required for " + targetUrl);
       }
       return !bypassProxy;
     }
+  }
+
+  private static String getSystemEnvOrProperty(String key) {
+    final String valueEnv = System.getenv(key);
+      return valueEnv == null ? System.getProperty(key) : valueEnv;
   }
 
   public static Proxy getProxy(String protocol) throws MalformedURLException {
@@ -55,9 +60,9 @@ public final class ProxyHelper {
     if (isBlank(protocol)) {
       return null;
     } else if ("https".equals(protocol)) {
-      proxyProp = System.getenv("https_proxy");
+      proxyProp = getSystemEnvOrProperty("https_proxy");
     } else {
-      proxyProp = System.getenv("http_proxy");
+      proxyProp = getSystemEnvOrProperty("http_proxy");
     }
 
     if (isBlank(proxyProp)) {

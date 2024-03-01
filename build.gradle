@@ -7,42 +7,21 @@ buildscript {
 	}
 	dependencies {
 		classpath("org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}")
-		classpath('se.transmode.gradle:gradle-docker:1.2')
 	}
 }
 
-
-
 apply plugin: 'java'
-apply plugin: 'eclipse'
+apply plugin: 'idea'
 apply plugin: 'org.springframework.boot'
-apply plugin: 'docker'
 
 archivesBaseName="quickmon"
 group = 'gilles-stragier.quickmon'
-version = '0.0.1'
+version = (getProperty("version") != "unspecified") ? getProperty("version") : '0.0.1'
 sourceCompatibility = 1.8
 
 repositories {
 	mavenCentral()
 }
-
-
-task buildDocker(type: Docker, dependsOn: build) {
-    applicationName = jar.baseName
-	def registry =  project.hasProperty('registry') ? project.getProperty('registry') : "gilles-stragier"
-    tag = "${registry}/quickmon"
-	push = true
-
-	dockerfile = file('src/main/docker/Dockerfile')
-	doFirst {
-		copy {
-			from jar
-			into stageDir
-		}
-	}
-}
-
 
 dependencies {
 	compile('org.springframework.boot:spring-boot-starter-actuator')
