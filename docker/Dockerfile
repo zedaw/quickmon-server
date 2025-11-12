@@ -1,4 +1,5 @@
-FROM registry-release.caami-hziv.int:8443/base/jdk8
+ARG REGISTRY_RELEASE
+FROM ${REGISTRY_RELEASE}/base/jdk:8u462
 
 ENV APP_NAME quickmon
 WORKDIR /caami
